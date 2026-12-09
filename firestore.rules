@@ -1,0 +1,237 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'language', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'language', 'branch', 'thana', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.language is string && data.language in ['bn', 'en']
+        && (!('branch' in data) || (data.branch is string && data.branch.size() <= 120))
+        && (!('thana' in data) || (data.thana is string && data.thana.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.email is string && data.email.size() <= 254
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyLog(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'date', 'prayers', 'prayerDetails', 'values', 'checks', 'note', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'date', 'prayers', 'prayerDetails', 'values', 'checks', 'note', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.date is string && data.date == dateKey && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.prayers is map
+        && data.prayerDetails is map
+        && data.values is map
+        && data.checks is map
+        && data.note is string && data.note.size() <= 2000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMonthlyPlan(data, userId, monthKey) {
+      return data.keys().hasAll([
+          'ownerId', 'monthKey', 'themeTitle', 'quranGoalNote', 'hadithGoalNote',
+          'bookToRead', 'specialFastingDays', 'milestones', 'reflectionNote',
+          'goalOverrides', 'activeDayGoals', 'iyanatDate', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'monthKey', 'themeTitle', 'quranGoalNote', 'hadithGoalNote',
+          'bookToRead', 'specialFastingDays', 'milestones', 'reflectionNote',
+          'goalOverrides', 'activeDayGoals', 'iyanatDate', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.monthKey is string && data.monthKey == monthKey && data.monthKey.matches('^[0-9]{4}-[0-9]{2}$')
+        && data.themeTitle is string && data.themeTitle.size() <= 300
+        && data.quranGoalNote is string && data.quranGoalNote.size() <= 500
+        && data.hadithGoalNote is string && data.hadithGoalNote.size() <= 500
+        && data.bookToRead is string && data.bookToRead.size() <= 300
+        && data.specialFastingDays is list && data.specialFastingDays.size() <= 10
+        && (data.specialFastingDays.size() == 0 || data.specialFastingDays[0] is string)
+        && data.milestones is list && data.milestones.size() <= 30
+        && (data.milestones.size() == 0 || data.milestones[0] is map)
+        && data.reflectionNote is string && data.reflectionNote.size() <= 1000
+        && data.goalOverrides is map
+        && data.activeDayGoals is map
+        && data.iyanatDate is string && data.iyanatDate.size() <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTrackerSettings(data, userId) {
+      return data.keys().hasAll(['ownerId', 'schema', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'schema', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.schema is map
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTargetPerson(data, userId, targetId) {
+      return data.keys().hasAll([
+          'ownerId', 'id', 'name', 'tag', 'category', 'addedDate',
+          'contactDate', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'id', 'name', 'tag', 'category', 'addedDate',
+          'contactDate', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId
+        && data.id is string && data.id == targetId
+        && data.name is string && data.name.size() <= 120
+        && data.tag is string && data.tag.size() <= 60
+        && data.category is string && data.category in ['dawah', 'worker', 'rukon']
+        && data.addedDate is string && data.addedDate.size() <= 20
+        && data.contactDate is string && data.contactDate.size() <= 20
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && (!('ownerId' in existing()) || incoming().ownerId == existing().ownerId)
+        && (
+          ('createdAt' in existing()
+            && incoming().createdAt == existing().createdAt
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'language', 'branch', 'thana', 'updatedAt']))
+          ||
+          (!('createdAt' in existing())
+            && incoming().createdAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly(['ownerId', 'displayName', 'language', 'branch', 'thana', 'createdAt', 'updatedAt']))
+        )
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidPrivateInfo(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidPrivateInfo(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if isValidId(userId) && docId == 'info' && isOwner(userId);
+      }
+
+      match /dailyLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(dateKey) && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().date == existing().date
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['prayers', 'prayerDetails', 'values', 'checks', 'note', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(dateKey) && isOwner(userId);
+      }
+
+      match /monthlyPlans/{monthKey} {
+        allow get: if isValidId(userId) && isValidId(monthKey) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(monthKey) && isOwner(userId)
+          && isValidMonthlyPlan(incoming(), userId, monthKey)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(monthKey) && isOwner(userId)
+          && isValidMonthlyPlan(incoming(), userId, monthKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().monthKey == existing().monthKey
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'themeTitle', 'quranGoalNote', 'hadithGoalNote', 'bookToRead',
+            'specialFastingDays', 'milestones', 'reflectionNote',
+            'goalOverrides', 'activeDayGoals', 'iyanatDate', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(monthKey) && isOwner(userId);
+      }
+
+      match /settings/{settingId} {
+        allow get: if isValidId(userId) && settingId == 'tracker' && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if false;
+        allow create: if isValidId(userId) && settingId == 'tracker' && isOwner(userId)
+          && isValidTrackerSettings(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && settingId == 'tracker' && isOwner(userId)
+          && isValidTrackerSettings(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['schema', 'updatedAt'])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && settingId == 'tracker' && isOwner(userId);
+      }
+
+      match /targets/{targetId} {
+        allow get: if isValidId(userId) && isValidId(targetId) && isOwner(userId)
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow list: if isValidId(userId) && isOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(targetId) && isOwner(userId)
+          && isValidTargetPerson(incoming(), userId, targetId)
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) && isValidId(targetId) && isOwner(userId)
+          && isValidTargetPerson(incoming(), userId, targetId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'tag', 'category', 'addedDate', 'contactDate', 'updatedAt'
+          ])
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow delete: if isValidId(userId) && isValidId(targetId) && isOwner(userId);
+      }
+    }
+  }
+}

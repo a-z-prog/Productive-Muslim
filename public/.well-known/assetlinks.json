@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "studio.ai.productive_muslim.twa",
+      "sha256_cert_fingerprints": [
+        "C4:59:97:70:9D:3A:C4:A2:D0:A7:44:B1:36:F0:F9:70:7F:1E:33:1E:C7:1C:4C:A7:F7:C7:21:97:84:A5:F1:0D"
+      ]
+    }
+  }
+]

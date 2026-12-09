@@ -1,0 +1,8 @@
+{
+  "name": "প্রোডাক্টিভ মুসলিম — Productive Muslim",
+  "description": "Track daily prayers, Quran \u0026 Hadith study, personal Islamic tasks, monthly summaries, future planning, and export PDF reports.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

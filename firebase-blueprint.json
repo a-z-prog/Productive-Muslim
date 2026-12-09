@@ -1,0 +1,269 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "User profile preferences for Productive Muslim tracker.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "language": {
+          "type": "string",
+          "enum": ["bn", "en"]
+        },
+        "branch": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "thana": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "language", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfoDoc": {
+      "title": "UserPrivateInfoDoc",
+      "description": "Isolated private user PII document.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "email", "updatedAt"]
+    },
+    "DailyLogDoc": {
+      "title": "DailyLogDoc",
+      "description": "Daily worship, study, and activity log for a specific date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "prayers": {
+          "type": "object"
+        },
+        "prayerDetails": {
+          "type": "object"
+        },
+        "values": {
+          "type": "object"
+        },
+        "checks": {
+          "type": "object"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "date", "prayers", "prayerDetails", "values", "checks", "note", "updatedAt"]
+    },
+    "MonthlyPlanDoc": {
+      "title": "MonthlyPlanDoc",
+      "description": "Monthly targets, milestones, and iyanat date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "monthKey": {
+          "type": "string",
+          "maxLength": 7,
+          "pattern": "^[0-9]{4}-[0-9]{2}$"
+        },
+        "themeTitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "quranGoalNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "hadithGoalNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "bookToRead": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "specialFastingDays": {
+          "type": "array"
+        },
+        "milestones": {
+          "type": "array"
+        },
+        "reflectionNote": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "goalOverrides": {
+          "type": "object"
+        },
+        "activeDayGoals": {
+          "type": "object"
+        },
+        "iyanatDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "monthKey",
+        "themeTitle",
+        "quranGoalNote",
+        "hadithGoalNote",
+        "bookToRead",
+        "specialFastingDays",
+        "milestones",
+        "reflectionNote",
+        "goalOverrides",
+        "activeDayGoals",
+        "iyanatDate",
+        "updatedAt"
+      ]
+    },
+    "TrackerSettingsDoc": {
+      "title": "TrackerSettingsDoc",
+      "description": "User-customized tracker categories, fields, and prayer sub-options.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schema": {
+          "type": "object"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "schema", "updatedAt"]
+    },
+    "TargetPersonDoc": {
+      "title": "TargetPersonDoc",
+      "description": "Dawah or Worker target contact record.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tag": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "enum": ["dawah", "worker", "rukon"]
+        },
+        "addedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "contactDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "name",
+        "tag",
+        "category",
+        "addedDate",
+        "contactDate",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Publicly non-sensitive user display name and language preference owned by userId."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfoDoc" },
+      "description": "Isolated PII document storing the user email address."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyLogDoc" },
+      "description": "Daily worship and activity logs per YYYY-MM-DD date."
+    },
+    "/users/{userId}/monthlyPlans/{monthKey}": {
+      "schema": { "$ref": "#/entities/MonthlyPlanDoc" },
+      "description": "Monthly goals, plans, and iyanat date per YYYY-MM month."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/TrackerSettingsDoc" },
+      "description": "Customized tracker schema settings."
+    },
+    "/users/{userId}/targets/{targetId}": {
+      "schema": { "$ref": "#/entities/TargetPersonDoc" },
+      "description": "Dawah and worker target list records."
+    }
+  }
+}
