@@ -40,19 +40,19 @@ export default defineConfig(() => {
           prefer_related_applications: false,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: './pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: './pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: './pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -63,10 +63,10 @@ export default defineConfig(() => {
               name: 'দৈনিক রিপোর্ট',
               short_name: 'দৈনিক',
               description: 'আজকের সালাত ও আমল সংরক্ষণ করুন',
-              url: '/?tab=daily',
+              url: './?tab=daily',
               icons: [
                 {
-                  src: '/pwa-192x192.png',
+                  src: './pwa-192x192.png',
                   sizes: '192x192',
                   type: 'image/png',
                 },
@@ -76,10 +76,10 @@ export default defineConfig(() => {
               name: 'মাসিক রিপোর্ট',
               short_name: 'মাসিক',
               description: 'মাসিক সারাংশ ও পিডিএফ দেখুন',
-              url: '/?tab=monthly',
+              url: './?tab=monthly',
               icons: [
                 {
-                  src: '/pwa-192x192.png',
+                  src: './pwa-192x192.png',
                   sizes: '192x192',
                   type: 'image/png',
                 },
@@ -89,10 +89,10 @@ export default defineConfig(() => {
               name: 'পরিকল্পনা',
               short_name: 'পরিকল্পনা',
               description: 'পরবর্তী মাসের পরিকল্পনা লিখুন',
-              url: '/?tab=planning',
+              url: './?tab=planning',
               icons: [
                 {
-                  src: '/pwa-192x192.png',
+                  src: './pwa-192x192.png',
                   sizes: '192x192',
                   type: 'image/png',
                 },
@@ -101,14 +101,14 @@ export default defineConfig(() => {
           ],
           screenshots: [
             {
-              src: '/screenshot-mobile.jpg',
+              src: './screenshot-mobile.jpg',
               sizes: '768x1376',
               type: 'image/jpeg',
               form_factor: 'narrow',
               label: 'দৈনিক সালাত ও আমল ট্র্যাকিং',
             },
             {
-              src: '/screenshot-desktop.jpg',
+              src: './screenshot-desktop.jpg',
               sizes: '1376x768',
               type: 'image/jpeg',
               form_factor: 'wide',
