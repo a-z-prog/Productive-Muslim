@@ -1,0 +1,60 @@
+name: Preview (feature branch)
+
+# Publishes the live site (main) at the root and this branch's build at /preview/.
+# Only runs for feature/port-demo so the main site stays untouched.
+
+on:
+  push:
+    branches: [feature/port-demo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+      - uses: actions/checkout@v4
+        with:
+          path: feature-src
+      - uses: oven-sh/setup-bun@v2
+      - name: Build main (root of site)
+        working-directory: main-src
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Build feature (/preview/)
+        working-directory: feature-src
+        run: |
+          bun install --frozen-lockfile
+          bun run build
+      - name: Assemble site
+        run: |
+          mkdir -p site/preview
+          cp -r main-src/dist/. site/
+          cp -r feature-src/dist/. site/preview/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
