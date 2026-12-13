@@ -1,14 +1,10 @@
 [
   {
-    "relation": [
-      "delegate_permission/common.handle_all_urls"
-    ],
+    "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
       "package_name": "com.productivemuslim.pm",
-      "sha256_cert_fingerprints": [
-        "C4:59:97:70:9D:3A:C4:A2:D0:A7:44:B1:36:F0:F9:70:7F:1E:33:1E:C7:1C:4C:A7:F7:C7:21:97:84:A5:F1:0D"
-      ]
+      "sha256_cert_fingerprints": ["71:B8:3E:E0:2D:83:6A:AB:C3:DE:7C:00:E3:31:CF:38:46:D6:25:EF:8B:1A:3C:EA:2D:2B:56:43:CE:8F:25:FB"]
     }
   }
 ]
