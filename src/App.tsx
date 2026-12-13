@@ -172,7 +172,9 @@ function MainTrackerApp() {
   const [editorState, setEditorState] = useState<{
     open: boolean;
     category: TrackerCategoryConfig | null;
-  }>({ open: false, category: null });
+    // বিভাগের একটি নির্দিষ্ট অপশন এডিট করতে চাইলে তার id; না হলে পুরো বিভাগ
+    fieldId?: string | null;
+  }>({ open: false, category: null, fieldId: null });
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const [authUser, setAuthUser] = useState<User | null>(() => auth.currentUser);
@@ -883,8 +885,11 @@ function MainTrackerApp() {
 
       <CategoryEditorModal
         isOpen={editorState.open}
-        onClose={() => setEditorState({ open: false, category: null })}
+        onClose={() =>
+          setEditorState({ open: false, category: null, fieldId: null })
+        }
         category={editorState.category}
+        focusFieldId={editorState.fieldId ?? null}
         schema={schema}
         onSaveCategory={handleSaveCategoryFromEditor}
         onDeleteCategory={handleDeleteCategory}
@@ -898,10 +903,13 @@ function MainTrackerApp() {
         schema={schema}
         onUpdateSchema={handleUpdateSchema}
         onEditCategory={(cat) =>
-          setEditorState({ open: true, category: cat })
+          setEditorState({ open: true, category: cat, fieldId: null })
+        }
+        onEditOption={(cat, fieldId) =>
+          setEditorState({ open: true, category: cat, fieldId })
         }
         onAddCategory={() =>
-          setEditorState({ open: true, category: null })
+          setEditorState({ open: true, category: null, fieldId: null })
         }
         onResetDefaultSchema={handleResetDefaultSchema}
         lang={lang}
