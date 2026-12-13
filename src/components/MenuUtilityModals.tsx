@@ -120,6 +120,8 @@ export const MenuUtilityModals: React.FC<MenuUtilityModalsProps> = ({
   });
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // অ্যাকাউন্ট মোছার আগে ইউজারকে "Delete" লিখে নিশ্চিত করতে হবে
+  const [deleteTyped, setDeleteTyped] = useState('');
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   if (!activeSection) return null;
@@ -537,6 +539,22 @@ export const MenuUtilityModals: React.FC<MenuUtilityModalsProps> = ({
                 </div>
               </div>
 
+              <div>
+                <label className="block text-xs font-medium text-[#3B4A41] mb-1.5">
+                  {lang === 'bn'
+                    ? 'নিশ্চিত করতে নিচের ঘরে Delete লিখুন'
+                    : 'Type Delete below to confirm'}
+                </label>
+                <input
+                  type="text"
+                  value={deleteTyped}
+                  onChange={(e) => setDeleteTyped(e.target.value)}
+                  placeholder="Delete"
+                  autoComplete="off"
+                  className="w-full h-11 px-3.5 rounded-xl border border-[#D4DFD7] focus:border-red-500 outline-none text-sm"
+                />
+              </div>
+
               {deleteError && (
                 <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
                   {deleteError}
@@ -546,14 +564,17 @@ export const MenuUtilityModals: React.FC<MenuUtilityModalsProps> = ({
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={() => {
+                    setDeleteTyped('');
+                    onClose();
+                  }}
                   className="h-11 rounded-xl border border-[#DCE6DF] font-semibold text-sm cursor-pointer"
                 >
                   {lang === 'bn' ? 'বাতিল' : 'Cancel'}
                 </button>
                 <button
                   type="button"
-                  disabled={deletingAccount}
+                  disabled={deletingAccount || deleteTyped !== 'Delete'}
                   onClick={() => void handleConfirmDeleteAccount()}
                   className="h-11 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white font-semibold text-sm cursor-pointer"
                 >
