@@ -17,7 +17,11 @@ import {
   TrackerSchema,
 } from '../types/report';
 import { Translations } from '../i18n/translations';
-import { createDefaultPrayerSubOptions, PRAYER_ORDER } from '../utils/storage';
+import {
+  createDefaultPrayerSubOptions,
+  getSubFields,
+  PRAYER_ORDER,
+} from '../utils/storage';
 
 interface CategoryEditorModalProps {
   isOpen: boolean;
@@ -172,6 +176,55 @@ export const CategoryEditorModal: React.FC<CategoryEditorModalProps> = ({
     setFields((prev) => prev.filter((_, i) => i !== idx));
   };
 
+  // প্রতিটি অপশনের নিজের সাব-অপশন (নিজস্ব নাম, ইউনিট, ধরণ, ধাপ)
+  const newSubField = (): TrackerFieldConfig => ({
+    id: `sub_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    label: '',
+    unit: lang === 'bn' ? 'টি' : 'Count',
+    type: 'counter',
+    step: 1,
+    dailyGoal: 0,
+    monthlyGoal: 0,
+    enabled: true,
+  });
+
+  const addSubField = (idx: number) => {
+    setFields((prev) =>
+      prev.map((f, i) =>
+        i === idx ? { ...f, subFields: [...getSubFields(f), newSubField()] } : f
+      )
+    );
+  };
+
+  const updateSubField = (
+    idx: number,
+    sIdx: number,
+    patch: Partial<TrackerFieldConfig>
+  ) => {
+    setFields((prev) =>
+      prev.map((f, i) =>
+        i === idx
+          ? {
+              ...f,
+              subFields: getSubFields(f).map((s, j) =>
+                j === sIdx ? { ...s, ...patch } : s
+              ),
+            }
+          : f
+      )
+    );
+  };
+
+  const removeSubField = (idx: number, sIdx: number) => {
+    setFields((prev) =>
+      prev.map((f, i) =>
+        i === idx
+          ? { ...f, subFields: getSubFields(f).filter((_, j) => j !== sIdx) }
+          : f
+      )
+    );
+  };
+
   const addField = () => {
     setFields((prev) => [
       ...prev,
@@ -199,6 +252,14 @@ export const CategoryEditorModal: React.FC<CategoryEditorModalProps> = ({
         step: Math.max(1, Number(f.step) || 1),
         dailyGoal: Math.max(0, Number(f.dailyGoal) || 0),
         monthlyGoal: Math.max(0, Number(f.monthlyGoal) || 0),
+        subFields: getSubFields(f)
+          .filter((s) => s.label.trim().length > 0)
+          .map((s) => ({
+            ...s,
+            label: s.label.trim(),
+            unit: s.unit.trim(),
+            step: Math.max(1, Number(s.step) || 1),
+          })),
       }));
 
     const cleanSubOptions = PRAYER_ORDER.reduce((acc, prayer) => {
@@ -620,6 +681,131 @@ export const CategoryEditorModal: React.FC<CategoryEditorModalProps> = ({
                           </div>
                         </div>
                       )}
+
+                      {/* অপশনের নিজস্ব সাব-অপশন */}
+                      <div className="pt-3 border-t border-[#E5EBE6] space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="text-xs font-semibold text-[#3B4A41]">
+                              {lang === 'bn' ? 'সাব-অপশন' : 'Sub-options'}
+                            </div>
+                            <div className="text-[11px] text-[#7A8A80]">
+                              {lang === 'bn'
+                                ? 'যেমন: সুন্নত, ফরজ। প্রতিটির নিজের ইউনিট, ধরণ ও ধাপ থাকবে।'
+                                : 'e.g. Sunnah, Fard. Each has its own unit, type and step.'}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => addSubField(idx)}
+                            className="px-2.5 py-1.5 rounded-xl bg-[#D7E8D8] hover:bg-[#C6DFC8] text-[#136B3D] text-xs font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>{lang === 'bn' ? 'সাব-অপশন যোগ' : 'Add sub-option'}</span>
+                          </button>
+                        </div>
+
+                        {getSubFields(field).map((sub, sIdx) => (
+                          <div
+                            key={sub.id}
+                            className="rounded-xl bg-white border border-[#DCE6DF] p-2.5 space-y-2"
+                          >
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="checkbox"
+                                checked={sub.enabled}
+                                onChange={(e) =>
+                                  updateSubField(idx, sIdx, { enabled: e.target.checked })
+                                }
+                                className="w-4 h-4 accent-[#136B3D] rounded cursor-pointer shrink-0"
+                                aria-label="Enable sub-option"
+                              />
+                              <input
+                                type="text"
+                                value={sub.label}
+                                onChange={(e) =>
+                                  updateSubField(idx, sIdx, { label: e.target.value })
+                                }
+                                placeholder={lang === 'bn' ? 'যেমন: সুন্নত' : 'e.g. Sunnah'}
+                                className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-[#F8FBF9] border border-[#DCE6DF] focus:border-[#136B3D] focus:bg-white outline-none text-sm text-[#1D2822]"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => removeSubField(idx, sIdx)}
+                                aria-label="Delete sub-option"
+                                className="w-7 h-7 rounded-lg hover:bg-red-50 text-[#7A8A80] hover:text-red-600 flex items-center justify-center cursor-pointer shrink-0"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+
+                            <div
+                              className={`grid gap-2 pl-6 ${
+                                sub.type === 'counter' ? 'grid-cols-3' : 'grid-cols-2'
+                              }`}
+                            >
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5A6A61] mb-1">
+                                  {t.targets.unitLabel}
+                                </label>
+                                <input
+                                  type="text"
+                                  value={sub.unit}
+                                  disabled={sub.type === 'checkbox'}
+                                  onChange={(e) =>
+                                    updateSubField(idx, sIdx, { unit: e.target.value })
+                                  }
+                                  placeholder={t.targets.unitPlaceholder}
+                                  className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4DFD7] focus:border-[#136B3D] disabled:bg-[#EFF4F0] disabled:text-[#8E9C93] outline-none text-sm"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-[11px] font-medium text-[#5A6A61] mb-1">
+                                  {t.targets.typeLabel}
+                                </label>
+                                <select
+                                  value={sub.type}
+                                  onChange={(e) =>
+                                    updateSubField(idx, sIdx, {
+                                      type: e.target.value as FieldType,
+                                    })
+                                  }
+                                  className="w-full px-2 py-1.5 rounded-lg bg-white border border-[#D4DFD7] outline-none text-sm"
+                                >
+                                  <option value="counter">{t.targets.typeCounter}</option>
+                                  <option value="checkbox">{t.targets.typeCheckbox}</option>
+                                </select>
+                              </div>
+                              {sub.type === 'counter' && (
+                                <div>
+                                  <label className="block text-[11px] font-medium text-[#5A6A61] mb-1">
+                                    {t.targets.stepLabel}
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min={1}
+                                    value={sub.step}
+                                    onChange={(e) =>
+                                      updateSubField(idx, sIdx, {
+                                        step: Math.max(1, Number(e.target.value) || 1),
+                                      })
+                                    }
+                                    className="w-full px-2.5 py-1.5 rounded-lg bg-white border border-[#D4DFD7] outline-none text-sm tabular-nums"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+
+                        {getSubFields(field).length === 0 && (
+                          <div className="text-xs text-[#6B7971] text-center py-1">
+                            {lang === 'bn'
+                              ? 'এই অপশনের কোনো সাব-অপশন নেই।'
+                              : 'No sub-options for this option yet.'}
+                          </div>
+                        )}
+                      </div>
                     </>
                   )}
                 </div>
