@@ -6,6 +6,7 @@ import {
   PrayerName,
   PrayerStatus,
   PrayerSubOptionConfig,
+  TrackerFieldConfig,
   TrackerSchema,
 } from '../types/report';
 import { Translations } from '../i18n/translations';
@@ -14,6 +15,7 @@ import {
   createDefaultPrayerSubOptions,
   getLogCheckValue,
   getLogCounterValue,
+  getSubFields,
   PRAYER_ORDER,
   setLogCheckValue,
   setLogCounterValue,
@@ -294,45 +296,67 @@ export const DailyView: React.FC<DailyViewProps> = ({
                     );
                   }
 
-                  if (field.type === 'checkbox') {
-                    const checked = getLogCheckValue(draftLog, field.id);
+                  // একটি মান-সারি (অপশন বা তার সাব-অপশন)
+                  const renderValueRow = (
+                    row: TrackerFieldConfig,
+                    isSub: boolean
+                  ) => {
+                    if (row.type === 'checkbox') {
+                      const checked = getLogCheckValue(draftLog, row.id);
+                      return (
+                        <button
+                          key={row.id}
+                          type="button"
+                          role="switch"
+                          aria-checked={checked}
+                          onClick={() =>
+                            onChangeLog((p) =>
+                              setLogCheckValue(p, row.id, !checked)
+                            )
+                          }
+                          className={`w-full flex items-center justify-between gap-3 py-3 min-h-[52px] text-left cursor-pointer group ${
+                            isSub ? 'pl-5' : ''
+                          }`}
+                        >
+                          <span className="text-[15px] text-[#1D2822] font-normal pr-2">
+                            {isSub ? `↳ ${row.label}` : row.label}
+                          </span>
+                          <ToggleSwitchVisual checked={checked} />
+                        </button>
+                      );
+                    }
+
+                    const displayLabel = row.unit
+                      ? `${row.label} (${row.unit})`
+                      : row.label;
+
                     return (
-                      <button
-                        key={field.id}
-                        type="button"
-                        role="switch"
-                        aria-checked={checked}
-                        onClick={() =>
+                      <StepperRow
+                        key={row.id}
+                        label={isSub ? `↳ ${displayLabel}` : displayLabel}
+                        value={getLogCounterValue(draftLog, row.id)}
+                        step={row.step}
+                        onChange={(val) =>
                           onChangeLog((p) =>
-                            setLogCheckValue(p, field.id, !checked)
+                            setLogCounterValue(p, row.id, val)
                           )
                         }
-                        className="w-full flex items-center justify-between gap-3 py-3 min-h-[52px] text-left cursor-pointer group"
-                      >
-                        <span className="text-[15px] text-[#1D2822] font-normal pr-2">
-                          {field.label}
-                        </span>
-                        <ToggleSwitchVisual checked={checked} />
-                      </button>
+                        lang={lang}
+                        targetHint={row.dailyGoal}
+                      />
                     );
-                  }
+                  };
 
-                  const displayLabel = field.unit
-                    ? `${field.label} (${field.unit})`
-                    : field.label;
+                  // শুধু চালু আছে ও নাম আছে এমন সাব-অপশন দেখানো হবে
+                  const subRows = getSubFields(field).filter(
+                    (s) => s.enabled && s.label.trim().length > 0
+                  );
 
                   return (
-                    <StepperRow
-                      key={field.id}
-                      label={displayLabel}
-                      value={getLogCounterValue(draftLog, field.id)}
-                      step={field.step}
-                      onChange={(val) =>
-                        onChangeLog((p) => setLogCounterValue(p, field.id, val))
-                      }
-                      lang={lang}
-                      targetHint={field.dailyGoal}
-                    />
+                    <React.Fragment key={field.id}>
+                      {renderValueRow(field, false)}
+                      {subRows.map((s) => renderValueRow(s, true))}
+                    </React.Fragment>
                   );
                 })}
               </div>
