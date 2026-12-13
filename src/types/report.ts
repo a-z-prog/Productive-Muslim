@@ -17,6 +17,9 @@ export interface TrackerFieldConfig {
   dailyGoal: number;
   monthlyGoal: number;
   enabled: boolean;
+  // Sub-options of this option (e.g. a field can have its own sub-items).
+  // Optional so schemas saved before this change stay valid.
+  subFields?: TrackerFieldConfig[];
 }
 
 export interface TrackerCategoryConfig {

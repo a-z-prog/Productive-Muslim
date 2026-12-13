@@ -6,6 +6,7 @@ import {
   PrayerSubOptionConfig,
   TargetGoals,
   TargetPerson,
+  TrackerFieldConfig,
   TrackerSchema,
   UserProfile,
 } from '../types/report';
@@ -563,6 +564,21 @@ export function clearUserWorkspaceLocalStorage(language: Language = 'bn'): void 
   localStorage.setItem(KEYS.seeded, '2');
 }
 
+// Older saved schemas have no subFields; give every field an empty list so readers never see undefined.
+export function getSubFields(field: TrackerFieldConfig): TrackerFieldConfig[] {
+  return field.subFields ?? [];
+}
+
+export function normalizeSchemaSubFields(schema: TrackerSchema): TrackerSchema {
+  return {
+    ...schema,
+    categories: schema.categories.map(cat => ({
+      ...cat,
+      fields: cat.fields.map(f => ({ ...f, subFields: getSubFields(f) })),
+    })),
+  };
+}
+
 export function loadSchema(): TrackerSchema {
   ensureSeeded();
   try {
@@ -573,7 +589,7 @@ export function loadSchema(): TrackerSchema {
         parsed.prayerSubOptions = createDefaultPrayerSubOptions('bn');
         saveSchema(parsed);
       }
-      return parsed;
+      return normalizeSchemaSubFields(parsed);
     }
   } catch {
     // ignore
